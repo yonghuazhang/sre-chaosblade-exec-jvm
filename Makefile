@@ -25,7 +25,7 @@ JVM_AGENT_FILE_NAME=chaosblade-java-agent-$(BLADE_VERSION).jar
 # oss url
 #BLADE_OSS_URL=https://chaosblade.oss-cn-hangzhou.aliyuncs.com/agent/release
 # sandbox
-JVM_SANDBOX_VERSION=1.3.3
+JVM_SANDBOX_VERSION=1.17.0
 JVM_SANDBOX_NAME=sandbox-$(JVM_SANDBOX_VERSION)-bin.zip
 JVM_SANDBOX_OSS_URL=https://jfrog.gopayinc.com.cn:443/artifactory/registry-local/sre/sre-jvm-sandbox/$(JVM_SANDBOX_NAME)
 JVM_SANDBOX_DEST_PATH=$(BUILD_TARGET_CACHE)/$(JVM_SANDBOX_NAME)
