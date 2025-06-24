@@ -45,7 +45,7 @@ import com.alibaba.chaosblade.exec.common.util.PluginUtil;
 import com.alibaba.chaosblade.exec.service.handler.DefaultDispatchService;
 import com.alibaba.chaosblade.exec.service.handler.DispatchService;
 import com.alibaba.jvm.sandbox.api.Information;
-import com.alibaba.jvm.sandbox.api.Module;
+import com.alibaba.jvm.sandbox.api.JvmSandboxModule;
 import com.alibaba.jvm.sandbox.api.ModuleLifecycle;
 import com.alibaba.jvm.sandbox.api.event.Event;
 import com.alibaba.jvm.sandbox.api.event.Event.Type;
@@ -63,8 +63,8 @@ import org.slf4j.LoggerFactory;
  * @author Changjun Xiao
  * @author hzyangshurui
  */
-@Information(id = "chaosblade", version = "1.7.4", author = "Changjun Xiao", isActiveOnLoad = false)
-public class SandboxModule implements Module, ModuleLifecycle, PluginLifecycleListener {
+@Information(id = "chaosblade", version = "1.7.5", author = "Changjun Xiao", isActiveOnLoad = true)
+public class SandboxModule implements JvmSandboxModule, ModuleLifecycle, PluginLifecycleListener {
 
     private static Logger LOGGER = LoggerFactory.getLogger(SandboxModule.class);
     /**
