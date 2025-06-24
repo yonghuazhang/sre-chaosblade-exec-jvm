@@ -111,14 +111,18 @@
 
     <repositories>
         <repository>
-            <id>centralSnapshots</id>
+            <id>snapshots</id>
             <url>https://jfrog.gopayinc.com.cn/artifactory/maven-snapshots/</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
             <snapshots>
                 <enabled>true</enabled>
             </snapshots>
+        </repository>
+        <repository>
+            <id>releases</id>
+            <url>https://jfrog.gopayinc.com.cn/artifactory/maven-releases/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
         </repository>
     </repositories>
 </project>
