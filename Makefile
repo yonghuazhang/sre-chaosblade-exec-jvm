@@ -4,7 +4,7 @@ BLADE_SRC_ROOT=`pwd`
 UNAME := $(shell uname)
 
 ifeq ($(BLADE_VERSION), )
-	BLADE_VERSION=1.7.5
+	BLADE_VERSION=1.7.6
 endif
 
 PLUGINS_PATH=plugins
