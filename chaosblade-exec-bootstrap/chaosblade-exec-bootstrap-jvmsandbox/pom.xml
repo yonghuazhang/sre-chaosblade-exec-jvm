@@ -39,7 +39,7 @@
         <dependency>
             <groupId>com.alibaba.jvm.sandbox</groupId>
             <artifactId>sandbox-core</artifactId>
-            <version>1.17.0</version>
+            <version>1.17.2</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
