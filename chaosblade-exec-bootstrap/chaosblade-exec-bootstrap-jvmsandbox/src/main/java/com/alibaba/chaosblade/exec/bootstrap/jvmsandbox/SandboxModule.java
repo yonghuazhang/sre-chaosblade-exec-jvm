@@ -63,7 +63,7 @@ import org.slf4j.LoggerFactory;
  * @author Changjun Xiao
  * @author hzyangshurui
  */
-@Information(id = "chaosblade", version = "1.7.5", author = "Changjun Xiao", isActiveOnLoad = true)
+@Information(id = "chaosblade", version = "1.7.6", author = "Changjun Xiao", isActiveOnLoad = true)
 public class SandboxModule implements JvmSandboxModule, ModuleLifecycle, PluginLifecycleListener {
 
     private static Logger LOGGER = LoggerFactory.getLogger(SandboxModule.class);
