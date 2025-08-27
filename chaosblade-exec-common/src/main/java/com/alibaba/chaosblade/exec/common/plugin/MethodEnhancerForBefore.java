@@ -35,6 +35,7 @@ public class MethodEnhancerForBefore extends BeforeEnhancer {
         MatcherModel matcherModel = new MatcherModel();
         matcherModel.add(MethodConstant.CLASS_MATCHER_NAME, className);
         matcherModel.add(MethodConstant.METHOD_MATCHER_NAME, method.getName());
+        matcherModel.add(MethodConstant.AFTER_METHOD_FLAG,"false");
 
         EnhancerModel model = new EnhancerModel(classLoader, matcherModel);
         model.setTarget(ModelConstant.JVM_TARGET)
