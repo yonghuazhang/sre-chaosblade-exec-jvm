@@ -38,6 +38,7 @@ public class ServletPointCut implements PointCut {
     public static final String SPRING_FRAMEWORK_SERVLET = "org.springframework.web.servlet.FrameworkServlet";
     public static final String ALIBABA_WEBX_FRAMEWORK_FILTER = "com.alibaba.citrus.webx.servlet.WebxFrameworkFilter";
     public static final String SPRING_HTTP_SERVLET_BEAN = "org.springframework.web.servlet.HttpServletBean";
+    public static final String JERSEY_SERVLET_CONTAINER = "org.glassfish.jersey.servlet.ServletContainer";
     public static final String HTTP_SERVLET = "javax.servlet.http.HttpServlet";
 
     public static Set<String> enhanceMethodSet = new HashSet<String>();
@@ -49,6 +50,7 @@ public class ServletPointCut implements PointCut {
         enhanceMethodSet.add("doDelete");
         enhanceMethodSet.add("doPut");
         enhanceMethodFilterSet.add("doFilter");
+        enhanceMethodFilterSet.add("service");
     }
 
     @Override
@@ -56,7 +58,8 @@ public class ServletPointCut implements PointCut {
         OrClassMatcher orClassMatcher = new OrClassMatcher();
         orClassMatcher.or(new NameClassMatcher(SPRING_FRAMEWORK_SERVLET)).or(
             new NameClassMatcher(ALIBABA_WEBX_FRAMEWORK_FILTER)).or(
-            new SuperClassMatcher(SPRING_HTTP_SERVLET_BEAN, HTTP_SERVLET));
+            new SuperClassMatcher(SPRING_HTTP_SERVLET_BEAN, HTTP_SERVLET)).or(
+                    new SuperClassMatcher(JERSEY_SERVLET_CONTAINER, HTTP_SERVLET));
         return orClassMatcher;
     }
 
