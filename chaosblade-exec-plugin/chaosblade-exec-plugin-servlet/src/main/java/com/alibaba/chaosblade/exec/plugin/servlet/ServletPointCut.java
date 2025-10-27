@@ -59,7 +59,7 @@ public class ServletPointCut implements PointCut {
         orClassMatcher.or(new NameClassMatcher(SPRING_FRAMEWORK_SERVLET)).or(
             new NameClassMatcher(ALIBABA_WEBX_FRAMEWORK_FILTER)).or(
             new SuperClassMatcher(SPRING_HTTP_SERVLET_BEAN, HTTP_SERVLET)).or(
-                    new SuperClassMatcher(JERSEY_SERVLET_CONTAINER, HTTP_SERVLET));
+                    new NameClassMatcher(JERSEY_SERVLET_CONTAINER));
         return orClassMatcher;
     }
 
