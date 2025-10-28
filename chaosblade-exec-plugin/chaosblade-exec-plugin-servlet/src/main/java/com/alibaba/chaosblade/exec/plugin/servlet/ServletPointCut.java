@@ -20,15 +20,12 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.alibaba.chaosblade.exec.common.aop.PointCut;
+import com.alibaba.chaosblade.exec.common.aop.matcher.MethodInfo;
 import com.alibaba.chaosblade.exec.common.aop.matcher.clazz.ClassMatcher;
 import com.alibaba.chaosblade.exec.common.aop.matcher.clazz.NameClassMatcher;
 import com.alibaba.chaosblade.exec.common.aop.matcher.clazz.OrClassMatcher;
 import com.alibaba.chaosblade.exec.common.aop.matcher.clazz.SuperClassMatcher;
-import com.alibaba.chaosblade.exec.common.aop.matcher.method.AndMethodMatcher;
-import com.alibaba.chaosblade.exec.common.aop.matcher.method.ManyNameMethodMatcher;
-import com.alibaba.chaosblade.exec.common.aop.matcher.method.MethodMatcher;
-import com.alibaba.chaosblade.exec.common.aop.matcher.method.OrMethodMatcher;
-import com.alibaba.chaosblade.exec.common.aop.matcher.method.ParameterMethodMatcher;
+import com.alibaba.chaosblade.exec.common.aop.matcher.method.*;
 
 /**
  * @author Changjun Xiao
@@ -39,6 +36,7 @@ public class ServletPointCut implements PointCut {
     public static final String ALIBABA_WEBX_FRAMEWORK_FILTER = "com.alibaba.citrus.webx.servlet.WebxFrameworkFilter";
     public static final String SPRING_HTTP_SERVLET_BEAN = "org.springframework.web.servlet.HttpServletBean";
     public static final String JERSEY_SERVLET_CONTAINER = "org.glassfish.jersey.servlet.ServletContainer";
+    public static final String JERSEY_SERVLET_METHOD = "service";
     public static final String HTTP_SERVLET = "javax.servlet.http.HttpServlet";
 
     public static Set<String> enhanceMethodSet = new HashSet<String>();
@@ -50,7 +48,6 @@ public class ServletPointCut implements PointCut {
         enhanceMethodSet.add("doDelete");
         enhanceMethodSet.add("doPut");
         enhanceMethodFilterSet.add("doFilter");
-        enhanceMethodFilterSet.add("service");
     }
 
     @Override
@@ -65,11 +62,27 @@ public class ServletPointCut implements PointCut {
 
     @Override
     public MethodMatcher getMethodMatcher() {
-        AndMethodMatcher andMethodMatcher = new AndMethodMatcher();
-        OrMethodMatcher orMethodMatcher = new OrMethodMatcher();
-        orMethodMatcher.or(new ManyNameMethodMatcher(enhanceMethodSet)).or(new ManyNameMethodMatcher
-            (enhanceMethodFilterSet));
-        andMethodMatcher.and(orMethodMatcher).and(new ParameterMethodMatcher(1, ParameterMethodMatcher.GREAT_THAN));
-        return andMethodMatcher;
+        return new JerseyMethodMatcher();
+    }
+
+    static class JerseyMethodMatcher implements MethodMatcher {
+
+        @Override
+        public boolean isMatched(String methodName, MethodInfo methodInfo) {
+            if (!JERSEY_SERVLET_METHOD.equals(methodName)) {
+                AndMethodMatcher andMethodMatcher = new AndMethodMatcher();
+                OrMethodMatcher orMethodNameMatcher = new OrMethodMatcher();
+                orMethodNameMatcher.or(new ManyNameMethodMatcher(enhanceMethodSet)).or(new ManyNameMethodMatcher
+                        (enhanceMethodFilterSet));
+                andMethodMatcher.and(orMethodNameMatcher).and(new ParameterMethodMatcher(1, ParameterMethodMatcher.GREAT_THAN));
+                return andMethodMatcher.isMatched(methodName, methodInfo);
+            } else {
+                String[] parameterTypes = methodInfo.getParameterTypes();
+                return parameterTypes != null && parameterTypes.length == 2 &&
+                        parameterTypes[0].equals("javax.servlet.ServletRequest") &&
+                        parameterTypes[1].equals("javax.servlet.ServletResponse");
+            }
+        }
+
     }
 }
