@@ -38,6 +38,7 @@ public class ServletPointCut implements PointCut {
     public static final String JERSEY_SERVLET_CONTAINER = "org.glassfish.jersey.servlet.ServletContainer";
     public static final String JERSEY_SERVLET_METHOD = "service";
     public static final String HTTP_SERVLET = "javax.servlet.http.HttpServlet";
+    public static final int ACC_PUBLIC = 0x0001;
 
     public static Set<String> enhanceMethodSet = new HashSet<String>();
     public static Set<String> enhanceMethodFilterSet = new HashSet<String>();
@@ -78,7 +79,8 @@ public class ServletPointCut implements PointCut {
                 return andMethodMatcher.isMatched(methodName, methodInfo);
             } else {
                 String[] parameterTypes = methodInfo.getParameterTypes();
-                return parameterTypes != null && parameterTypes.length == 2 && methodInfo.getAccess() == 4;
+                return parameterTypes != null && parameterTypes.length == 2 && methodInfo.getAccess() == ACC_PUBLIC &&
+                        parameterTypes[0].equals("javax.servlet.ServletRequest") && parameterTypes[1].equals("javax.servlet.ServletResponse");
             }
         }
 
