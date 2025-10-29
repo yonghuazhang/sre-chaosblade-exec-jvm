@@ -80,7 +80,8 @@ public class ServletPointCut implements PointCut {
             } else {
                 String[] parameterTypes = methodInfo.getParameterTypes();
                 return parameterTypes != null && parameterTypes.length == 2 && methodInfo.getAccess() == ACC_PUBLIC &&
-                        parameterTypes[0].equals("javax.servlet.ServletRequest") && parameterTypes[1].equals("javax.servlet.ServletResponse");
+                        parameterTypes[0].equals("jakarta.servlet.ServletRequest") &&
+                        parameterTypes[1].equals("jakarta.servlet.ServletResponse");
             }
         }
 
