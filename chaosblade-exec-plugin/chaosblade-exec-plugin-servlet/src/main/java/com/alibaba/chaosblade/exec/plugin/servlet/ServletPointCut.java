@@ -16,9 +16,6 @@
 
 package com.alibaba.chaosblade.exec.plugin.servlet;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import com.alibaba.chaosblade.exec.common.aop.PointCut;
 import com.alibaba.chaosblade.exec.common.aop.matcher.MethodInfo;
 import com.alibaba.chaosblade.exec.common.aop.matcher.clazz.ClassMatcher;
@@ -26,6 +23,10 @@ import com.alibaba.chaosblade.exec.common.aop.matcher.clazz.NameClassMatcher;
 import com.alibaba.chaosblade.exec.common.aop.matcher.clazz.OrClassMatcher;
 import com.alibaba.chaosblade.exec.common.aop.matcher.clazz.SuperClassMatcher;
 import com.alibaba.chaosblade.exec.common.aop.matcher.method.*;
+
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author Changjun Xiao
@@ -55,9 +56,9 @@ public class ServletPointCut implements PointCut {
     public ClassMatcher getClassMatcher() {
         OrClassMatcher orClassMatcher = new OrClassMatcher();
         orClassMatcher.or(new NameClassMatcher(SPRING_FRAMEWORK_SERVLET)).or(
-            new NameClassMatcher(ALIBABA_WEBX_FRAMEWORK_FILTER)).or(
-            new SuperClassMatcher(SPRING_HTTP_SERVLET_BEAN, HTTP_SERVLET)).or(
-                    new NameClassMatcher(JERSEY_SERVLET_CONTAINER));
+                new NameClassMatcher(ALIBABA_WEBX_FRAMEWORK_FILTER)).or(
+                new SuperClassMatcher(SPRING_HTTP_SERVLET_BEAN, HTTP_SERVLET)).or(
+                new NameClassMatcher(JERSEY_SERVLET_CONTAINER));
         return orClassMatcher;
     }
 
@@ -77,12 +78,13 @@ public class ServletPointCut implements PointCut {
                         (enhanceMethodFilterSet));
                 andMethodMatcher.and(orMethodNameMatcher).and(new ParameterMethodMatcher(1, ParameterMethodMatcher.GREAT_THAN));
                 return andMethodMatcher.isMatched(methodName, methodInfo);
-            } else {
+            } else if (Objects.nonNull(methodInfo)) {
                 String[] parameterTypes = methodInfo.getParameterTypes();
-                return parameterTypes != null && parameterTypes.length == 2 && methodInfo.getAccess() == ACC_PUBLIC &&
-                        parameterTypes[0].equals("jakarta.servlet.ServletRequest") &&
-                        parameterTypes[1].equals("jakarta.servlet.ServletResponse");
+                return methodInfo.getAccess() == ACC_PUBLIC && parameterTypes != null && parameterTypes.length == 2 &&
+                        "jakarta.servlet.ServletRequest".equals(parameterTypes[0]) &&
+                        "jakarta.servlet.ServletResponse".equals(parameterTypes[1]);
             }
+            return false;
         }
 
     }
