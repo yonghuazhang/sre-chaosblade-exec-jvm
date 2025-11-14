@@ -67,6 +67,8 @@ public class DefaultReturnValueExecutor extends BaseReturnValueExecutor {
             return Boolean.valueOf(value);
         }
         try {
+            //when exists @JsonProperty on fields, Converting maybe fail, because
+            //different JsonProperty.class in two different classloader
             return new ObjectMapper().readValue(value, clazz);
         } catch (JsonProcessingException e) {
             throw new UnsupportedOperationException("return value conversion failed. the return type is " +
