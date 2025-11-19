@@ -16,11 +16,11 @@
 
 package com.alibaba.chaosblade.exec.common.model.action.returnv;
 
-import java.lang.reflect.Method;
-
 import com.alibaba.chaosblade.exec.common.util.StringUtil;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.lang.reflect.Method;
 
 /**
  * @author Changjun Xiao
@@ -38,7 +38,7 @@ public class DefaultReturnValueExecutor extends BaseReturnValueExecutor {
         if (StringUtil.isBlank(value) || value.equalsIgnoreCase(NULL)) {
             return null;
         }
-        Class clazz = method.getReturnType();
+        Class<?> clazz = method.getReturnType();
         if (String.class == clazz) {
             return value;
         }
@@ -67,10 +67,34 @@ public class DefaultReturnValueExecutor extends BaseReturnValueExecutor {
             return Boolean.valueOf(value);
         }
         try {
-            //when exists @JsonProperty on fields, Converting maybe fail, because
-            //different JsonProperty.class in two different classloader
-            return new ObjectMapper().readValue(value, clazz);
-        } catch (JsonProcessingException e) {
+            /*
+             * When using ObjectMapper() to deserialize an object,
+             * if fields annotated with JsonProperty or JsonAlias cannot be correctly recognized,
+             * the reason is that JsonProperty.class or JsonAlias.class are loaded by different class loaders.
+             * As a result, they cannot be properly matched in the jar module, leading to deserialization failure.
+             * Therefore, the field names in the JSON string should be adjusted to match the field names of the class
+             */
+            if (clazz.getName().endsWith(".ws.rs.core.Response")) {
+
+                ObjectMapper objectMapper = new ObjectMapper();
+                JsonNode jsonNode = objectMapper.readTree(value);
+                String entityType = jsonNode.findValue("entityType").asText();
+                JsonNode entity = jsonNode.findValue("entity");
+                JsonNode status = jsonNode.get("status");
+
+                Class<?> entityClazz = Class.forName(entityType);
+                Method statusMethod = clazz.getMethod("status", int.class);
+                Object responseBuilder = statusMethod.invoke(null, status.intValue());
+                Method entityMethod = responseBuilder.getClass().getMethod("entity", Object.class);
+
+                Object newValue = objectMapper.treeToValue(entity, entityClazz);
+                entityMethod.invoke(responseBuilder, newValue);
+                Method buildMethod = responseBuilder.getClass().getMethod("build");
+                return buildMethod.invoke(responseBuilder);
+            } else {
+                return new ObjectMapper().readValue(value, clazz);
+            }
+        } catch (Exception e) {
             throw new UnsupportedOperationException("return value conversion failed. the return type is " +
                     clazz.getName() + " the value is " + value);
         }
